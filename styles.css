@@ -801,7 +801,9 @@ html:not(.js) .rv {
   left: clamp(14px, 4vw, 28px);
   right: clamp(14px, 4vw, 28px);
   bottom: calc(clamp(14px, 3vh, 26px) + env(safe-area-inset-bottom, 0px));
-  z-index: 6;
+  /* above every overlay (poster 8, center 7, endcard 9) so the controls
+     are always reachable, exactly like a video player */
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: clamp(8px, 2vw, 14px);

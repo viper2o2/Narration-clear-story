@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23F7F5F1'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23E0570F' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -325,7 +325,7 @@
             <rect x="60" y="96" width="52" height="54" rx="6" class="fill-far"/>
             <g transform="translate(28,72) scale(0.33)" class="fill-figure"><use href="#fig-sit"/></g>
           </svg>
-          <button class="card__watch" data-watch="park" aria-label="Watch the theme park scene">&#9654;&nbsp; Watch · 0:26</button>
+          <button class="card__watch" data-watch="park" aria-label="Watch the theme park scene">&#9654;&nbsp; Watch · 0:24</button>
         </div>
         <div class="card__body">
           <div class="eyebrow">Theme park. Ride operator.</div>
@@ -364,7 +364,7 @@
             <g transform="translate(70,72) scale(0.32)" class="fill-figure"><use href="#fig-walk"/></g>
             <rect x="112" y="76" width="6" height="26" rx="3" fill="#E0570F" opacity=".8"/>
           </svg>
-          <button class="card__watch" data-watch="airline" aria-label="Watch the airline scene">&#9654;&nbsp; Watch · 0:26</button>
+          <button class="card__watch" data-watch="airline" aria-label="Watch the airline scene">&#9654;&nbsp; Watch · 0:28</button>
         </div>
         <div class="card__body">
           <div class="eyebrow">Airline. Ground crew.</div>
@@ -448,7 +448,7 @@
     <button class="modal__close" data-modal-close aria-label="Close">&#10005;</button>
 
     <!-- ── theme park ── -->
-    <section class="player mini" data-player data-duration="26" data-scene="park" hidden>
+    <section class="player mini" data-player data-duration="24" data-scene="park" hidden>
       <div class="player__pane">
         <div class="mini__set">
           <svg viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -512,7 +512,7 @@
             <div class="timeline__track"><i class="timeline__fill" data-fill></i></div>
             <i class="timeline__head" data-head></i>
           </div>
-          <span class="bar__time" data-time>0:00 / 0:26</span>
+          <span class="bar__time" data-time>0:00 / 0:24</span>
           <button class="bar__btn mute-btn" data-mute aria-label="Toggle sound">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ic-wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="ic-slash" x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           </button>
@@ -627,7 +627,7 @@
     </section>
 
     <!-- ── airline ── -->
-    <section class="player mini" data-player data-duration="26" data-scene="airline" hidden>
+    <section class="player mini" data-player data-duration="28" data-scene="airline" hidden>
       <div class="player__pane">
         <div class="mini__set">
           <svg viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -697,7 +697,7 @@
             <div class="timeline__track"><i class="timeline__fill" data-fill></i></div>
             <i class="timeline__head" data-head></i>
           </div>
-          <span class="bar__time" data-time>0:00 / 0:26</span>
+          <span class="bar__time" data-time>0:00 / 0:28</span>
           <button class="bar__btn mute-btn" data-mute aria-label="Toggle sound">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ic-wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line class="ic-slash" x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
           </button>
@@ -723,6 +723,6 @@
   </div>
 </div>
 
-<script src="story.js" defer></script>
+<script src="story.js?v=3" defer></script>
 </body>
 </html>

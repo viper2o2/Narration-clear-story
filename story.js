@@ -621,6 +621,14 @@
         return;
       }
 
+      /* clicking anywhere on the poster or paused overlay starts playback */
+      var overlay = t.closest('[data-poster], [data-center]');
+      if (overlay) {
+        var p5 = playerOf(overlay);
+        if (p5 && !p5.playing) p5.play();
+        return;
+      }
+
       var replay = t.closest('[data-replay]');
       if (replay) {
         var p2 = playerOf(replay);
