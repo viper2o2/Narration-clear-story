@@ -20,10 +20,14 @@ python3 -m http.server 4173
 
 ## How the motion works
 
-Two `<section class="stage" data-stage>` blocks are tall (300vh mobile / 400vh
-desktop) with a `position: sticky` pane inside. Scroll position within a stage
-becomes a progress value `P` from 0 to 1, and every element carrying `data-tw`
-is tweened against it.
+Scenes are `<section class="player" data-player data-duration="42">` blocks —
+self-contained "videos". Pressing play maps elapsed time to a progress value
+`P` from 0 to 1, and every element carrying `data-tw` is tweened against it.
+Each player has a poster, a play/pause + timeline + sound control bar, and an
+end card (scene one's end card chains into scene two). The three industry
+cards open the same player in a modal, with a before/with-Clear sequence.
+Background music is a procedural ambient pad via the Web Audio API — no audio
+asset, starts on the play gesture, mutable from the control bar.
 
 `data-tw` is a space-separated list of `key:number` pairs:
 
@@ -37,31 +41,25 @@ is tweened against it.
 | `f0` `f1` | an independent fade-*out* window, in stage progress   |
 | `beat:1`  | caption behaviour: fade up in, fade down out          |
 
-Anything with `beat:1` also gets a tick on that scene's timeline, which doubles
-as a scrub control on pointer devices.
+Anything with `beat:1` also gets a tick on that scene's timeline, which is
+draggable to scrub, like a video player.
 
 Elements outside a stage use `class="rv"` for a one-shot reveal, driven by
 `IntersectionObserver` and a CSS transition (`rv-d1`/`rv-d2`/`rv-d3` stagger it).
 
 ## Performance rules the engine keeps
 
-The engine is deliberately structured so that scroll performance does not
-degrade as the page gets longer:
+The engine is deliberately structured so playback cost stays flat no matter
+how long the page gets:
 
-1. **No DOM reads during scroll.** Geometry is measured in batched passes on
-   load, resize, and `fonts.ready`. A scroll frame reads `pageYOffset` once and
-   then only writes. The previous version called `getBoundingClientRect()`
-   inside a loop that also wrote styles, forcing a synchronous layout per
-   element — that is what made it start fast and then bog down.
-2. **No `querySelectorAll` during scroll.** The element registry is built once.
-3. **Offscreen stages are skipped** and their layers are demoted, so the
-   compositor is not holding textures for scenes nobody is looking at.
+1. **No DOM reads in the frame loop.** Geometry is measured on load, resize,
+   `fonts.ready`, and when a player starts; a playback frame only writes.
+2. **No `querySelectorAll` per frame.** The element registry is built once.
+3. **Only the playing scene is promoted** (`will-change` toggled on play/pause),
+   so the compositor is not holding textures for idle scenes.
 4. **Every style write is memoised** — unchanged values never touch the DOM.
-5. **`will-change` is toggled**, not left on permanently.
-
-Measured against the old bundle over an identical 400-frame scroll sweep at 6×
-CPU throttle: script time 0.111s → 0.036s, layout count 401 → 214, layout
-duration 0.076s → 0.041s.
+5. **Reveals are one-shot** IntersectionObserver + CSS transitions.
+6. Players **pause themselves** when scrolled offscreen or the tab is hidden.
 
 ## Accessibility / behaviour notes
 

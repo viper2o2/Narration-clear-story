@@ -97,14 +97,12 @@
   --cut-ink: #F3F1EC;
 
   --header-h: 54px;
-  --stage-h: 300vh;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 @media (min-width: 769px) {
   :root {
     --header-h: 62px;
-    --stage-h: 400vh;
   }
 }
 
@@ -270,7 +268,9 @@ a:hover {
   border-radius: 999px;
   padding: 8px 14px;
   border: 1px solid var(--accent);
+  background: transparent;
   color: var(--accent-ink);
+  cursor: pointer;
   transition: background-color 0.18s, color 0.18s;
 }
 
@@ -506,21 +506,27 @@ html:not(.js) .rv {
 }
 
 /* ==========================================================================
-   Stage — the cinematic, scroll-scrubbed scenes
+   Player — the cinematic scenes, driven by a play button
    ========================================================================== */
 
-.stage {
+.player {
   position: relative;
-  height: var(--stage-h);
 }
 
-.stage__pane {
-  position: sticky;
-  top: 0;
+.player--full {
   height: 100svh;
+}
+
+.player__pane {
+  position: relative;
+  height: 100%;
   overflow: hidden;
   contain: layout paint style;
   background: radial-gradient(125% 85% at 18% 100%, var(--sky-0) 0%, var(--sky-1) 62%);
+}
+
+.player.mini .player__pane {
+  height: min(68svh, 560px);
 }
 
 .layer {
@@ -570,7 +576,7 @@ html:not(.js) .rv {
   transform-origin: 50% 100%;
 }
 
-.stage.on .walk .gait {
+.player.playing .walk .gait {
   animation: stride 1.05s ease-in-out infinite;
 }
 
@@ -789,35 +795,111 @@ html:not(.js) .rv {
   text-align: left;
 }
 
-/* --- scene timeline: the "video" scrubber --- */
-.timeline {
+/* --- control bar: play/pause · timeline · time · sound --- */
+.player__bar {
   position: absolute;
-  left: clamp(18px, 5vw, 32px);
-  right: clamp(18px, 5vw, 32px);
-  bottom: clamp(20px, 4vh, 34px);
-  height: 26px;
-  z-index: 5;
-  /* indicator only on touch — grabbing it there would eat the swipe */
-  pointer-events: none;
+  left: clamp(14px, 4vw, 28px);
+  right: clamp(14px, 4vw, 28px);
+  bottom: calc(clamp(14px, 3vh, 26px) + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 14px);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .timeline {
-    pointer-events: auto;
-    cursor: pointer;
-    touch-action: none;
-  }
+.bar__btn {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
 
-  .timeline__label {
-    display: block;
-  }
+.bar__btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.bar__btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.bar__time {
+  font-family: 'Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  min-width: 78px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* icon states */
+.bar__btn .ic-pause {
+  display: none;
+}
+
+.player.playing .bar__btn .ic-pause {
+  display: block;
+}
+
+.player.playing .bar__btn .ic-play {
+  display: none;
+}
+
+.mute-btn .ic-slash {
+  display: none;
+}
+
+html.muted .mute-btn .ic-slash {
+  display: block;
+}
+
+html.muted .mute-btn .ic-wave {
+  display: none;
+}
+
+/* over the dark cut, the bar inverts */
+.player__bar.over-cut .bar__btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #eee;
+}
+
+.player__bar.over-cut .bar__time {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.player__bar.over-cut .timeline__track {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.player__bar.over-cut .timeline__tick {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.timeline {
+  position: relative;
+  flex: 1 1 auto;
+  height: 30px;
+  cursor: pointer;
+  touch-action: pan-y;
 }
 
 .timeline__track {
   position: absolute;
   left: 0;
   right: 0;
-  top: 12px;
+  top: 14px;
   height: 2px;
   border-radius: 2px;
   background: var(--line);
@@ -837,7 +919,7 @@ html:not(.js) .rv {
 
 .timeline__tick {
   position: absolute;
-  top: 6px;
+  top: 8px;
   width: 2px;
   height: 14px;
   margin-left: -1px;
@@ -847,7 +929,7 @@ html:not(.js) .rv {
 
 .timeline__head {
   position: absolute;
-  top: 7px;
+  top: 9px;
   left: 0;
   width: 12px;
   height: 12px;
@@ -855,32 +937,6 @@ html:not(.js) .rv {
   border-radius: 999px;
   background: var(--accent);
   box-shadow: 0 0 0 4px rgba(224, 87, 15, 0.16);
-}
-
-.timeline__label {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: -14px;
-  font-family: 'Plex Mono', ui-monospace, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  color: var(--ink-3);
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-/* timeline sits over the dark cut in scene one */
-.timeline.over-cut .timeline__track {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.timeline.over-cut .timeline__tick {
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.timeline.over-cut .timeline__label {
-  color: rgba(255, 255, 255, 0.55);
 }
 
 /* ==========================================================================
@@ -1298,6 +1354,337 @@ html:not(.js) .rv {
 }
 
 /* ==========================================================================
+   Player overlays: poster, center play, end card
+   ========================================================================== */
+
+.poster,
+.center-play,
+.endcard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.poster[hidden],
+.center-play[hidden],
+.endcard[hidden] {
+  display: none;
+}
+
+.poster {
+  z-index: 8;
+  gap: clamp(12px, 3vh, 18px);
+  background: linear-gradient(180deg, rgba(23, 27, 33, 0.28), rgba(23, 27, 33, 0.55));
+  cursor: pointer;
+}
+
+.poster__play {
+  width: clamp(68px, 10vw, 92px);
+  height: clamp(68px, 10vw, 92px);
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 18px 50px rgba(224, 87, 15, 0.45);
+  transition: transform 0.18s var(--ease), background-color 0.18s;
+  flex: 0 0 auto;
+}
+
+.poster:hover .poster__play,
+.poster__play:hover {
+  transform: scale(1.07);
+  background: var(--accent-ink);
+}
+
+.poster__play svg {
+  width: 32px;
+  height: 32px;
+  fill: #fff;
+  margin-left: 4px;
+}
+
+.poster__play.small {
+  width: 62px;
+  height: 62px;
+}
+
+.poster__play.small svg {
+  width: 24px;
+  height: 24px;
+}
+
+.poster__kicker {
+  font-family: 'Plex Mono', ui-monospace, monospace;
+  font-size: clamp(9.5px, 2.2vw, 11px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.poster__title {
+  font-size: clamp(24px, 5.4vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #fff;
+  max-width: 18ch;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(23, 27, 33, 0.35);
+}
+
+.center-play {
+  z-index: 7;
+  background: rgba(23, 27, 33, 0.16);
+  cursor: pointer;
+}
+
+.endcard {
+  z-index: 9;
+  gap: 10px;
+  background: rgba(23, 27, 33, 0.84);
+}
+
+@supports (backdrop-filter: blur(4px)) {
+  .endcard {
+    background: rgba(23, 27, 33, 0.72);
+    backdrop-filter: blur(5px);
+  }
+}
+
+.endcard__kicker {
+  font-family: 'Plex Mono', ui-monospace, monospace;
+  font-size: clamp(9.5px, 2.2vw, 11px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.endcard__title {
+  color: #F3F1EC;
+  font-size: clamp(23px, 5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  max-width: 22ch;
+  text-wrap: balance;
+  margin-bottom: 12px;
+}
+
+.endcard .actions {
+  margin-top: 4px;
+  justify-content: center;
+}
+
+.btn.light {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.btn.light:hover {
+  border-color: #fff;
+  color: #fff;
+  background: transparent;
+}
+
+/* ==========================================================================
+   Watch chips + modal player
+   ========================================================================== */
+
+.card__art {
+  position: relative;
+}
+
+.card__watch {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(224, 87, 15, 0.35);
+  transition: background-color 0.18s, transform 0.18s;
+}
+
+.card__watch:hover {
+  background: var(--accent-ink);
+  transform: translateY(-1px);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0px, 2vw, 20px);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 27, 33, 0.64);
+}
+
+@supports (backdrop-filter: blur(3px)) {
+  .modal__backdrop {
+    backdrop-filter: blur(3px);
+  }
+}
+
+.modal__box {
+  position: relative;
+  width: min(1020px, 100%);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.4);
+}
+
+.modal__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 20;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.modal__close:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.modal [data-player][hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .modal {
+    padding: 0;
+  }
+
+  .modal__box {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--bg);
+  }
+
+  .player.mini .player__pane {
+    height: 86svh;
+  }
+}
+
+/* mini scene internals */
+.mini__set {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 74%;
+  pointer-events: none;
+}
+
+.mini__set svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mini__prop {
+  position: absolute;
+  pointer-events: none;
+}
+
+.mini__prop svg {
+  width: 100%;
+  display: block;
+}
+
+.mini__jet {
+  position: absolute;
+  right: -4%;
+  bottom: 16%;
+  width: 62%;
+  pointer-events: none;
+}
+
+.mini__jet svg {
+  width: 100%;
+  display: block;
+}
+
+.mini .figure {
+  bottom: 11%;
+  width: min(90px, 17%);
+}
+
+.mini .beats {
+  padding: clamp(18px, 6vh, 46px) clamp(16px, 4vw, 30px) 96px;
+}
+
+.mini .beat {
+  top: clamp(18px, 6vh, 46px);
+  left: clamp(16px, 4vw, 30px);
+  right: clamp(16px, 4vw, 30px);
+}
+
+.mini .kiosk-wrap {
+  padding: 0 clamp(16px, 4vw, 40px) 96px;
+}
+
+.mini .kiosk {
+  width: min(290px, 76vw);
+}
+
+@media (min-width: 900px) {
+  .mini .kiosk-wrap {
+    padding: 0 6% 60px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+/* ==========================================================================
    Keyframes
    ========================================================================== */
 
@@ -1361,7 +1748,7 @@ html:not(.js) .rv {
   .ticker__row,
   .blip,
   .scroll-cue i,
-  .stage.on .walk .gait {
+  .player.playing .walk .gait {
     animation: none;
   }
 }
