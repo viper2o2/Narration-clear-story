@@ -975,7 +975,8 @@ html.muted .mute-btn .ic-wave {
   padding: clamp(26px, 6vw, 46px) clamp(20px, 5vw, 34px);
 }
 
-.paper__body h2 {
+.paper__body h2,
+.paper__body h3 {
   font-size: clamp(24px, 6vw, 56px);
   line-height: 1.05;
   font-weight: 700;
@@ -983,6 +984,11 @@ html.muted .mute-btn .ic-wave {
   max-width: 22ch;
   margin: 0;
   text-wrap: balance;
+}
+
+/* inside the two-column day-after layout the clipping reads smaller */
+.duet .paper__body h3 {
+  font-size: clamp(21px, 4.4vw, 36px);
 }
 
 .paper__body p {
@@ -1037,6 +1043,62 @@ html.muted .mute-btn .ic-wave {
   margin: 0;
   font-size: clamp(13.5px, 3vw, 15px);
   line-height: 1.45;
+}
+
+/* the day-after duet: news clipping beside what Clear buys */
+.duet {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(18px, 4vw, 26px);
+  align-items: start;
+  margin-top: clamp(36px, 8vw, 56px);
+}
+
+@media (min-width: 980px) {
+  .duet {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+.duet__label {
+  font-family: 'Plex Mono', ui-monospace, monospace;
+  font-size: clamp(9px, 2vw, 10.5px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+
+.duet__cells {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--line-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.duet__cells > div {
+  background: var(--surface);
+  padding: clamp(16px, 4vw, 22px);
+}
+
+.duet__cells dt {
+  font-family: 'Plex Mono', ui-monospace, monospace;
+  font-size: clamp(9px, 2vw, 10.5px);
+  letter-spacing: 0.16em;
+  color: var(--accent-ink);
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+
+.duet__cells dd {
+  margin: 0;
+  font-size: clamp(13.5px, 3vw, 15px);
+  line-height: 1.5;
+  color: var(--ink);
 }
 
 .grid {
