@@ -3,9 +3,8 @@
    --------------------------------------------------------------------------
    The scenes are time-driven "videos": a play button maps elapsed time to a
    progress value P (0..1) and paints every element carrying data-tw against
-   it. Scroll no longer drives the scenes, so playback cost is flat no matter
-   how long the page gets. The performance rules survive from the scroll
-   engine: no DOM reads inside the frame loop, a registry built once,
+   it. Playback cost is flat no matter how long the page gets. Performance
+   rules: no DOM reads inside the frame loop, a registry built once,
    memoised style writes, will-change promoted only while a scene plays.
 
    data-tw grammar (space separated key:number pairs):
